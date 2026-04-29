@@ -1,6 +1,6 @@
 ---
 name: business-development
-description: "Manage {{BUSINESS_NAME}} business-development and outreach-tracking work using Google Workspace via gog. Use when handling prospecting replies, referral-partner outreach, updating the outreach tracker, logging lead status changes, booking or confirming outreach meetings tied to a lead / prospect, or maintaining the operational record of sales / outreach conversations. Prefer this skill over executive-assistant whenever the task touches the outreach tracker, lead status, prospect pipeline, or referral-partner outreach, even if scheduling is involved."
+description: "Manage Jogeeks business-development and outreach-tracking work using Google Workspace via gws. Use when handling prospecting replies, referral-partner outreach, updating the outreach tracker, logging lead status changes, booking or confirming outreach meetings tied to a lead / prospect, or maintaining the operational record of sales / outreach conversations. Prefer this skill over executive-assistant whenever the task touches the outreach tracker, lead status, prospect pipeline, or referral-partner outreach, even if scheduling is involved."
 ---
 
 # Business Development
@@ -25,7 +25,7 @@ Use this skill for outreach and prospect tracking work. Keep it separate from ge
 
 ## Source of truth
 
-Google Sheet / tracker id: `{{GOOGLE_SHEET_ID}}`
+Google Sheet / tracker id: `TBD-bd-tracker-sheet-id`
 
 Treat this as the live source of truth for outreach status.
 Do not rely on local `.md` or `.csv` prospect files as the current record.
@@ -42,7 +42,7 @@ At minimum define:
 - any follow-up cadence overrides
 
 If no more specific override exists, default to:
-- prospecting inside `{{TARGET_MARKET}}` in `{{TARGET_GEOGRAPHY}}`
+- prospecting inside `TBD` in `TBD`
 - adding only verified leads
 - using the default follow-up cadence in this skill
 
@@ -79,7 +79,7 @@ When partner / referral emails start coming back, process the inbox and the trac
 Useful search patterns:
 
 ```bash
-gog gmail messages search 'newer_than:30d' -a {{ASSISTANT_EMAIL}} --all --json --results-only
+gws gmail users messages list --params '{"userId":"me","q":"newer_than:30d","maxResults":500}'
 ```
 
 ## Tracker update guidance
@@ -90,11 +90,24 @@ Do not assume an old example schema is still correct.
 Useful pattern:
 
 ```bash
-gog sheets get {{GOOGLE_SHEET_ID}} 'Leads!A:Z' -a {{ASSISTANT_EMAIL}} --json --results-only
+# read the leads sheet
+gws sheets spreadsheets values get --params '{"spreadsheetId":"TBD-bd-tracker-sheet-id","range":"Leads!A:Z"}'
+
+# get spreadsheet metadata (sheet names, column counts)
+gws sheets spreadsheets get --params '{"spreadsheetId":"TBD-bd-tracker-sheet-id"}'
+
+# write a row (append)
+gws sheets spreadsheets values append \
+  --params '{"spreadsheetId":"TBD-bd-tracker-sheet-id","range":"Leads!A:Z","valueInputOption":"USER_ENTERED","insertDataOption":"INSERT_ROWS"}' \
+  --json '{"values":[["col1","col2","col3"]]}'
+
+# update a specific range
+gws sheets spreadsheets values update \
+  --params '{"spreadsheetId":"TBD-bd-tracker-sheet-id","range":"Leads!E5","valueInputOption":"USER_ENTERED"}' \
+  --json '{"values":[["new_value"]]}'
 ```
 
-Use `--values-json` for reliable writes.
-Prefer updating by the actual current column names rather than assuming a frozen fixed layout.
+Prefer updating by the actual current column names rather than assuming a frozen fixed layout. Read the header row first.
 
 ## Follow-up cadence
 

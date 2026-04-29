@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "note": "Chief-of-staff cron jobs for the chief agent on mgmt. Append these into /data/.openclaw/cron/jobs.json (or merge job-by-job). IDs are intentionally omitted — OpenClaw will assign UUIDs on import. Schedules use America/New_York. All jobs are scoped to agentId='chief' so they only fire that agent.",
+  "jobs": [
+    {
+      "agentId": "chief",
+      "name": "daily-task-prep",
+      "enabled": true,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 7 * * *",
+        "tz": "America/New_York"
+      },
+      "sessionTarget": "isolated",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "Use the daily-task-prep skill. Refresh clawchief/tasks.md for today.",
+        "timeoutSeconds": 900
+      },
+      "delivery": {
+        "mode": "none"
+      }
+    },
+    {
+      "agentId": "chief",
+      "name": "executive-assistant-sweep",
+      "enabled": false,
+      "_note_enabled": "Set enabled=true after gws OAuth re-auth + smoke-test. Disabled at install time so it doesn't fire against an unauthenticated gws.",
+      "schedule": {
+        "kind": "cron",
+        "expr": "*/30 8-21 * * *",
+        "tz": "America/New_York"
+      },
+      "sessionTarget": "main",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "Executive assistant sweep. Use the executive-assistant skill. Handle this turn internally and only message the principal if there is new actionable information.",
+        "timeoutSeconds": 600
+      },
+      "delivery": {
+        "mode": "telegram",
+        "to": "1228227548"
+      }
+    },
+    {
+      "agentId": "chief",
+      "name": "executive-assistant-boundary-morning",
+      "enabled": false,
+      "_note_enabled": "Optional second cron to cover the 7:30am window the */30 sweep doesn't hit cleanly. Enable only if useful.",
+      "schedule": {
+        "kind": "cron",
+        "expr": "30 7 * * *",
+        "tz": "America/New_York"
+      },
+      "sessionTarget": "main",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "Executive assistant boundary sweep. Use the executive-assistant skill.",
+        "timeoutSeconds": 600
+      },
+      "delivery": {
+        "mode": "telegram",
+        "to": "1228227548"
+      }
+    },
+    {
+      "agentId": "chief",
+      "name": "daily-business-development-sourcing",
+      "enabled": false,
+      "_note_enabled": "Disabled until BD tracker sheet ID + target market/geography are filled in workspace/TOOLS.md.",
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 9 * * 1-5",
+        "tz": "America/New_York"
+      },
+      "sessionTarget": "isolated",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "Use the business-development skill. Run the default daily prospecting batch.",
+        "timeoutSeconds": 1800
+      },
+      "delivery": {
+        "mode": "telegram",
+        "to": "1228227548"
+      }
+    }
+  ]
+}

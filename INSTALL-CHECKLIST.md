@@ -2,13 +2,13 @@
 
 The install is good only if every item below passes.
 
-## GOG
+## GWS (Google Workspace CLI)
 
-- [ ] `gog auth list` shows the correct operating account
-- [ ] Gmail *message search* works
-- [ ] Calendar list / read works
-- [ ] Sheets metadata read works
-- [ ] Google Docs read works if meeting-notes ingestion is enabled
+- [ ] `gws auth status` shows the correct authenticated account
+- [ ] `gws gmail users getProfile --params '{"userId":"me"}'` returns the principal's profile
+- [ ] `gws calendar calendarList list --params '{}'` returns the visible calendars
+- [ ] `gws sheets spreadsheets get --params '{"spreadsheetId":"..."}'` works on the BD tracker
+- [ ] `gws docs documents get --params '{"documentId":"..."}'` works if meeting-notes ingestion is enabled
 
 ## Skills
 

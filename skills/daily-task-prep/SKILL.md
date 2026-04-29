@@ -1,6 +1,6 @@
 ---
 name: daily-task-prep
-description: "Prepare {{OWNER_NAME}}'s task list for the day using `clawchief/tasks.md` plus their calendars. Use when a cron or direct request asks to prepare today's tasks before the day starts; when recurring weekday tasks, due-today backlog items, and principal-owned meetings / calls should be added to `## Today`; or when the task list needs a safe early-morning refresh without overwriting manual priorities."
+description: "Prepare Raed Marji's task list for the day using `clawchief/tasks.md` plus their calendars. Use when a cron or direct request asks to prepare today's tasks before the day starts; when recurring weekday tasks, due-today backlog items, and principal-owned meetings / calls should be added to `## Today`; or when the task list needs a safe early-morning refresh without overwriting manual priorities."
 ---
 
 # Daily Task Prep
@@ -43,12 +43,12 @@ Use `clawchief/tasks.md` as the canonical live task file and `clawchief/tasks-co
 
 ## Calendar workflow
 
-Use `gog` via shell to inspect the principal's visible calendars before adding meeting tasks.
+Use `gws` via shell to inspect the principal's visible calendars before adding meeting tasks.
 
 Useful pattern:
 
 ```bash
-gog calendar events --all -a {{ASSISTANT_EMAIL}} --days=1 --max=100 --json --results-only
+gws calendar events list --params '{"calendarId":"primary","timeMin":"<TODAY_00_ISO>","timeMax":"<TOMORROW_00_ISO>","maxResults":100,"singleEvents":true,"orderBy":"startTime"}'
 ```
 
 Only add calendar items that the principal is actually expected to attend.

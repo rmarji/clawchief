@@ -1,0 +1,21 @@
+{
+  "_note": "Patch to apply to /data/.openclaw/openclaw.json — appends a new agent entry to agents.list. Apply by reading openclaw.json, adding this object to the agents.list array, and writing it back. Do NOT replace existing entries (devops, clawmgr).",
+  "agentToAdd": {
+    "id": "chief",
+    "name": "Chief of Staff",
+    "workspace": "/data/workspace-chief",
+    "agentDir": "/data/.openclaw/agents/chief/agent",
+    "model": {
+      "primary": "litellm/claw-claude-sonnet",
+      "fallbacks": ["litellm/claw-claude", "ollama-cloud/gemma4:31b"]
+    }
+  },
+  "_optional_telegram_binding": {
+    "_note": "Optional: append to bindings array if you want a separate Telegram account routed to chief. Skip if chief responds via cron-delivery only.",
+    "agentId": "chief",
+    "match": {
+      "channel": "telegram",
+      "accountId": "chief"
+    }
+  }
+}

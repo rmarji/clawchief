@@ -2,9 +2,9 @@
 
 Follow this in order.
 
-## 0. Get GOG working
+## 0. Get GWS working
 
-Complete `SETUP-GOG.md` first.
+Complete `SETUP-GWS.md` first. (mgmt already has `gws` at `/data/npm-global/bin/gws` — you mostly need a valid OAuth login.)
 
 Do not continue until these all work:
 
@@ -17,25 +17,25 @@ Do not continue until these all work:
 
 Collect these before editing files:
 
-- `{{OWNER_NAME}}`
-- `{{ASSISTANT_NAME}}`
-- `{{ASSISTANT_EMAIL}}`
-- `{{PRIMARY_WORK_EMAIL}}`
-- `{{PERSONAL_EMAIL}}`
-- `{{BUSINESS_NAME}}`
-- `{{BUSINESS_URL}}`
-- `{{TIMEZONE}}`
-- `{{PRIMARY_UPDATE_CHANNEL}}`
-- `{{PRIMARY_UPDATE_TARGET}}`
-- `{{GOOGLE_SHEET_ID}}`
-- `{{TARGET_MARKET}}`
-- `{{TARGET_GEOGRAPHY}}`
+- `Raed Marji`
+- `Chief`
+- `raed@jogeeks.com`
+- `raed@jogeeks.com`
+- `raed@jogeeks.com`
+- `Jogeeks`
+- `https://jogeeks.com`
+- `America/New_York`
+- `telegram`
+- `1228227548`
+- `TBD-bd-tracker-sheet-id`
+- `TBD`
+- `TBD`
 
 Optional additional values if you use more calendars:
 
-- `{{SECONDARY_CALENDAR_EMAIL_1}}`
-- `{{SECONDARY_CALENDAR_EMAIL_2}}`
-- `{{SECONDARY_CALENDAR_EMAIL_3}}`
+- `TBD`
+- `TBD`
+- `TBD`
 
 ## 2. Install the skills
 
@@ -78,19 +78,19 @@ Replace every placeholder token before testing.
 
 Minimum search list:
 
-- `{{OWNER_NAME}}`
-- `{{ASSISTANT_NAME}}`
-- `{{ASSISTANT_EMAIL}}`
-- `{{PRIMARY_WORK_EMAIL}}`
-- `{{PERSONAL_EMAIL}}`
-- `{{BUSINESS_NAME}}`
-- `{{BUSINESS_URL}}`
-- `{{TIMEZONE}}`
-- `{{PRIMARY_UPDATE_CHANNEL}}`
-- `{{PRIMARY_UPDATE_TARGET}}`
-- `{{GOOGLE_SHEET_ID}}`
-- `{{TARGET_MARKET}}`
-- `{{TARGET_GEOGRAPHY}}`
+- `Raed Marji`
+- `Chief`
+- `raed@jogeeks.com`
+- `raed@jogeeks.com`
+- `raed@jogeeks.com`
+- `Jogeeks`
+- `https://jogeeks.com`
+- `America/New_York`
+- `telegram`
+- `1228227548`
+- `TBD-bd-tracker-sheet-id`
+- `TBD`
+- `TBD`
 
 Then customize these files for your real workflow:
 

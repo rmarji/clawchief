@@ -6,8 +6,8 @@ Only the proactive delivery route should change.
 
 ## Core placeholders
 
-- `{{PRIMARY_UPDATE_CHANNEL}}`
-- `{{PRIMARY_UPDATE_TARGET}}`
+- `telegram`
+- `1228227548`
 
 ## Typical mappings
 
@@ -26,7 +26,7 @@ Only the proactive delivery route should change.
 ## Suggested pattern
 
 - main-session sweeps can stay delivery-free if they already run in the user's active channel
-- isolated jobs that should announce completion should use `{{PRIMARY_UPDATE_CHANNEL}}` + `{{PRIMARY_UPDATE_TARGET}}`
+- isolated jobs that should announce completion should use `telegram` + `1228227548`
 - noisy jobs should default to `delivery.mode = none`
 
 ## Good defaults

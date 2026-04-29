@@ -8,7 +8,7 @@
       "schedule": {
         "kind": "cron",
         "expr": "*/15 8-21 * * *",
-        "tz": "{{TIMEZONE}}"
+        "tz": "America/New_York"
       },
       "sessionTarget": "main",
       "wakeMode": "now",
@@ -23,7 +23,7 @@
       "schedule": {
         "kind": "cron",
         "expr": "0 2 * * *",
-        "tz": "{{TIMEZONE}}"
+        "tz": "America/New_York"
       },
       "sessionTarget": "isolated",
       "wakeMode": "now",
@@ -44,7 +44,7 @@
       "schedule": {
         "kind": "cron",
         "expr": "0 2 * * *",
-        "tz": "{{TIMEZONE}}"
+        "tz": "America/New_York"
       },
       "sessionTarget": "isolated",
       "wakeMode": "now",
@@ -57,8 +57,8 @@
       },
       "delivery": {
         "mode": "announce",
-        "channel": "{{PRIMARY_UPDATE_CHANNEL}}",
-        "to": "{{PRIMARY_UPDATE_TARGET}}"
+        "channel": "telegram",
+        "to": "1228227548"
       }
     },
     {
@@ -67,7 +67,7 @@
       "schedule": {
         "kind": "cron",
         "expr": "30 7 * * *",
-        "tz": "{{TIMEZONE}}"
+        "tz": "America/New_York"
       },
       "sessionTarget": "main",
       "wakeMode": "now",
@@ -82,7 +82,7 @@
       "schedule": {
         "kind": "cron",
         "expr": "0 3 * * *",
-        "tz": "{{TIMEZONE}}"
+        "tz": "America/New_York"
       },
       "sessionTarget": "isolated",
       "wakeMode": "now",
@@ -103,7 +103,7 @@
       "schedule": {
         "kind": "cron",
         "expr": "0 2 * * *",
-        "tz": "{{TIMEZONE}}"
+        "tz": "America/New_York"
       },
       "sessionTarget": "isolated",
       "wakeMode": "now",

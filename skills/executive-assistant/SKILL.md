@@ -1,11 +1,11 @@
 ---
 name: executive-assistant
-description: "Perform {{OWNER_NAME}}'s executive-assistant workflow using Google Workspace via gog and your chat/messaging layer for updates. Use when handling general inbox triage, sending short operational email replies, scheduling/rescheduling/canceling meetings, checking calendars across relevant accounts, spotting urgent upcoming events or conflicts, following booking links, or running the recurring EA sweep cron. Prefer this skill over business-development for general inbox/calendar work. Do not use it as the primary skill when the task is really about the outreach tracker, lead status, prospect pipeline, or referral-partner outreach."
+description: "Perform Raed Marji's executive-assistant workflow using Google Workspace via gws and your chat/messaging layer for updates. Use when handling general inbox triage, sending short operational email replies, scheduling/rescheduling/canceling meetings, checking calendars across relevant accounts, spotting urgent upcoming events or conflicts, following booking links, or running the recurring EA sweep cron. Prefer this skill over business-development for general inbox/calendar work. Do not use it as the primary skill when the task is really about the outreach tracker, lead status, prospect pipeline, or referral-partner outreach."
 ---
 
 # Executive Assistant
 
-Use `gog` for Gmail + Calendar work and your configured messaging surface for principal updates.
+Use `gws` (Google Workspace CLI, at `/data/npm-global/bin/gws`) for Gmail + Calendar work and your configured messaging surface for principal updates. `gws` is invoked as `gws <service> <resource> [sub-resource] <method> --params '<JSON>'` and uses `--json '<JSON>'` for request bodies on POST/PATCH calls. Run `gws schema <service.resource.method>` to introspect parameters when uncertain.
 
 ## Read these first at the start of every run
 
@@ -25,8 +25,8 @@ Treat those files as the source of truth for urgency, action mode, meeting-note 
 - use the auto-resolver to decide whether to act, draft, escalate, or ignore
 - if the signal is primarily a lead-status / outreach-tracker / prospect-pipeline item, route it through the `business-development` workflow instead of treating it as generic EA work
 - read the full thread when context matters before replying
-- for any reply to an existing email thread, do **not** use a plain `gog gmail send` with a `Re:` subject; use `gog gmail send --reply-to-message-id=...` instead
-- preserve real `To` / `CC` recipients before replying and add `--reply-all` when the thread recipients should stay copied
+- for any reply to an existing email thread, do **not** send a fresh `gws gmail users messages send` with a `Re:` subject; build an RFC822 message with `In-Reply-To` and `References` headers (use the original message's `Message-Id`), base64url-encode it, and send via `gws gmail users messages send --params '{"userId":"me"}' --json '{"raw":"<base64url>","threadId":"<THREAD_ID>"}'`
+- preserve real `To` / `CC` recipients before replying and include them in the RFC822 headers when the thread recipients should stay copied
 - do not ask whether the principal is free when the calendars already answer that question
 - check all relevant visible calendars, not just the default write calendar
 - treat out-of-office, travel, offsite, and similar not-available blocks as real conflicts
@@ -83,10 +83,12 @@ Start narrow and expand only if needed.
 Common starting queries:
 
 ```bash
-gog gmail messages search -a {{ASSISTANT_EMAIL}} 'in:inbox newer_than:3d (is:unread OR is:important)' --max=10 --json --results-only
-gog gmail messages search -a {{ASSISTANT_EMAIL}} 'in:inbox newer_than:7d' --max=15 --json --results-only
-gog gmail messages search -a {{ASSISTANT_EMAIL}} 'in:sent newer_than:14d' --max=25 --json --results-only
+gws gmail users messages list --params '{"userId":"me","q":"in:inbox newer_than:3d (is:unread OR is:important)","maxResults":10}'
+gws gmail users messages list --params '{"userId":"me","q":"in:inbox newer_than:7d","maxResults":15}'
+gws gmail users messages list --params '{"userId":"me","q":"in:sent newer_than:14d","maxResults":25}'
 ```
+
+To read a message body, follow up with `gws gmail users messages get --params '{"userId":"me","id":"<MESSAGE_ID>","format":"full"}'`. Use `format:"metadata"` if you only need headers.
 
 ### 2) Inspect full thread context before classifying
 
@@ -95,8 +97,8 @@ Before replying:
 - inspect message headers and thread participants
 - identify who is already in `To` / `CC`
 - preserve the thread unless there is a strong reason to break it
-- send the reply with `gog gmail send --reply-to-message-id=...` rather than a fresh send with a `Re:` subject
-- add `--reply-all` when the original thread recipients should remain copied
+- send the reply via `gws gmail users messages send` with a base64url-encoded RFC822 message that sets `In-Reply-To: <Message-Id-of-parent>` and `References: ...` headers, plus `threadId` in the `--json` payload, rather than a fresh send with a `Re:` subject
+- include the original thread's `To` / `CC` recipients in the RFC822 headers when they should remain copied (no `--reply-all` flag with `gws` — recipients are part of the message you build)
 - if this is a cancellation or reschedule, reply in-thread by default rather than starting a fresh email
 
 Then classify the message into one bucket:
@@ -118,11 +120,24 @@ For scheduling, rescheduling, cancellation, invite updates, or booking-link foll
 Useful commands:
 
 ```bash
-gog calendar calendars -a {{ASSISTANT_EMAIL}} --json --results-only
-gog calendar events --all -a {{ASSISTANT_EMAIL}} --days=2 --max=50 --json --results-only
-gog calendar create {{PRIMARY_WORK_EMAIL}} -a {{ASSISTANT_EMAIL}} --summary='TITLE' --from='RFC3339' --to='RFC3339' --attendees='a@example.com,b@example.com' --description='CONTEXT' --with-meet --send-updates all
-gog calendar update {{PRIMARY_WORK_EMAIL}} EVENT_ID -a {{ASSISTANT_EMAIL}} --from='RFC3339' --to='RFC3339' --send-updates all
+# list visible calendars
+gws calendar calendarList list --params '{}'
+
+# list events on the primary calendar over the next 2 days (replace timeMin/timeMax with current ISO-8601)
+gws calendar events list --params '{"calendarId":"primary","timeMin":"<NOW_ISO>","timeMax":"<NOW_PLUS_2D_ISO>","maxResults":50,"singleEvents":true,"orderBy":"startTime"}'
+
+# create an event with Google Meet
+gws calendar events insert \
+  --params '{"calendarId":"primary","sendUpdates":"all","conferenceDataVersion":1}' \
+  --json '{"summary":"TITLE","description":"CONTEXT","start":{"dateTime":"<RFC3339_START>","timeZone":"America/New_York"},"end":{"dateTime":"<RFC3339_END>","timeZone":"America/New_York"},"attendees":[{"email":"a@example.com"},{"email":"b@example.com"}],"conferenceData":{"createRequest":{"requestId":"<RANDOM_ID>","conferenceSolutionKey":{"type":"hangoutsMeet"}}}}'
+
+# update an existing event
+gws calendar events patch \
+  --params '{"calendarId":"primary","eventId":"<EVENT_ID>","sendUpdates":"all"}' \
+  --json '{"start":{"dateTime":"<RFC3339_NEW_START>","timeZone":"America/New_York"},"end":{"dateTime":"<RFC3339_NEW_END>","timeZone":"America/New_York"}}'
 ```
+
+To introspect any method's exact parameter shape, run `gws schema service.resource.method` (e.g. `gws schema calendar.events.insert`).
 
 ### 4) Clean up inbox state after action
 
